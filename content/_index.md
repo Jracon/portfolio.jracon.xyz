@@ -14,10 +14,10 @@ _Jan 2025 - Nov 2026_
 **USGS Water Accounts**: technical lead on [_Developing the Next Generation of U.S. Water Accounts_](https://water.usgs.gov/wrri/grant-details.php?ProjectID=2023AZ001G&Type=National), a USGS 104(g) National Competitive Grant (2024-2026).
 
 - Developed datasets and algorithms for 5 hydrology and machine learning manuscripts (1 under review, 4 in preparation).
-  - Adapted a [co-training CNN and random forest pipeline](https://github.com/jim245/huc-water-use-disaggregation) to downscale watershed water use totals to 1 km CONUS rasters across 4 water use sectors (**GPU Keras/TensorFlow**, **scikit-learn**, **SLURM**).
+  - Adapted a [co-training U-Net CNN and random forest pipeline](https://github.com/jim245/huc-water-use-disaggregation) to downscale watershed water use totals to 1 km CONUS rasters across 5 water use case studies (**GPU Keras/TensorFlow**, **scikit-learn**, **SLURM**).
     - Cut compute time ~7.5× (5 h to ~40 min per raster layer) with vectorized raster operations and prediction masking.
     - Diagnosed and fixed a mis-scaled loss function that was degrading model accuracy.
-  - Extended [water resource dependency equations](https://github.com/jim245/conus-water-tower-model) to CONUS with a watershed flow graph (**GeoPandas**, **rasterio**).
+  - Extended [water resource dependency equations](https://github.com/jim245/conus-water-tower-model) and two companion water-tower indices to CONUS with a hand-corrected watershed flow network across HUC-4/8/12 units, under two climate scenarios (**GeoPandas**, **rasterio**).
 - Co-planned project phases and coordinated 6 undergraduate researchers building CONUS water use datasets as inputs to System of Environmental-Economic Accounting (SEEA) water accounts.
 
 **FEWSION Supply Chain Database**
@@ -62,12 +62,14 @@ _Oct 2020 - Oct 2021_
 
 ### genixis
 
-A [**Nix** flake for declarative homelab and development infrastructure](https://github.com/Jracon/genixis) across macOS, WSL, and NixOS machines.
+A [**Nix** flake for declarative homelab, development, and agent infrastructure](https://github.com/jracon/genixis) across macOS and NixOS machines.
 
 - **Reproducible hosts**: one set of modules builds every machine; per-machine settings stay out of the repo, and **disko** handles partitioning. Configured machines can be rebuilt with a single command.
-- **Self-hosted services**: **Podman** containers for a Git forge (Forgejo), a Matrix homeserver, a password manager, and a media stack; exposed through **Caddy** and **Tailscale**, with **agenix**-encrypted repo secrets.
-- **CI**: a nightly **Forgejo Actions** job on a self-hosted runner updates all inputs, checks formatting, then evaluates and builds every configuration in the Nix sandbox.
-- **Agent workflow**: per-branch git worktrees for running parallel agents in one repository. Context, skills, and memory are version-controlled and generated from the same flake.
+- **Self-hosted services**: 30 **Podman** containers across 15 service groups — a Git forge (Forgejo), a Matrix homeserver, a password manager, a media stack, and self-hosted web apps — exposed through **Caddy** and **Tailscale**, with two-channel **agenix**-encrypted secrets.
+- **CI**: **Forgejo Actions** on a self-hosted runner — a pull-request gate of ~20 sandboxed Nix checks (formatting, evaluation, per-language linters, docs rules, secrets scan, module tests) plus a daily reports job with vulnerability scanning (**govulncheck**, **Trivy**); a scheduled job updates flake inputs and builds the server configurations before committing.
+- **Agent factory**: a webhook dispatcher that turns forge events into sandboxed agent sessions — worker and reviewer legs behind readiness gates, retries, and spawn pacing — that write and review code in per-branch worktrees; only agent-reviewed pull requests reach the owner's merge queue.
+- **Agent sandboxing and resilience**: each session runs in a **systemd** template unit with a kernel-enforced network firewall, an allowlisting forward proxy, and memory bounds; host-level caps, zram, and a watchdog contain spawn storms (redesigned after a real incident livelocked a 16 GiB host).
+- **Tooling**: a custom **Go** CLI (tested in CI) managing worktree/session lifecycle and a board joining the git frontier with forge issues and pull requests; agent context, skills, and memory are version-controlled and generated from the same flake.
 
 ## Education
 
