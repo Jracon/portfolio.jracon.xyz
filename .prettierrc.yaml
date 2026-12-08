@@ -1,0 +1,3 @@
+# the settings of a hand run of prettier inside a checkout; the line width
+# follows the 120-column convention of the machine configuration
+printWidth: 120
